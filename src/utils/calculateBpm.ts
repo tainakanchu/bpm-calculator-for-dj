@@ -44,7 +44,7 @@ export const calculateBpm: (dateList: Date[]) => BpmStatisticInfoOrEmpty = (date
     new BigNumber(0),
   );
 
-  const σ = calculateStandardDeviation(filteredDiffList);
+  const σ = calculateStandardDeviation(filteredDiffList, average);
   const bpm = new BigNumber(60000).div(average);
 
   const tmpReturn: BpmStatisticInfo = {
@@ -65,7 +65,7 @@ export const calculateBpm: (dateList: Date[]) => BpmStatisticInfoOrEmpty = (date
 
   if (average2.isZero()) return tmpReturn;
 
-  const sd = calculateStandardDeviation(filteredDiffList2);
+  const sd = calculateStandardDeviation(filteredDiffList2, average2);
 
   const bpm2 = new BigNumber(60000).div(average2);
   return {
@@ -80,13 +80,12 @@ const emptyReturn: EmptyBpmStatisticInfo = {
   sd: undefined,
 };
 
-const calculateVariance = (list: BigNumber[]) => {
-  const average = list.reduce((acc, cur) => acc.plus(cur), new BigNumber(0)).div(list.length);
+const calculateVariance = (list: BigNumber[], mean: BigNumber) => {
   return list
-    .reduce((acc, cur) => acc.plus(cur.minus(average).pow(2)), new BigNumber(0))
+    .reduce((acc, cur) => acc.plus(cur.minus(mean).pow(2)), new BigNumber(0))
     .div(list.length);
 };
 
-const calculateStandardDeviation = (list: BigNumber[]) => {
-  return calculateVariance(list).sqrt();
+const calculateStandardDeviation = (list: BigNumber[], mean: BigNumber) => {
+  return calculateVariance(list, mean).sqrt();
 };
