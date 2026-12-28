@@ -9,11 +9,6 @@ const MAX_PAST_TIME = 20 * 1000;
 const DIFF_THRESHOLD = 3000;
 const MIN_DIFF = 100;
 
-const simpleMovingAverageHandler =
-  (count: number) =>
-  (acc: BigNumber, cur: BigNumber): BigNumber =>
-    cur.div(count).plus(acc);
-
 /**
  * BPMを計算する
  * @param dateList 記録された時間のリスト
@@ -39,10 +34,7 @@ export const calculateBpm: (dateList: Date[]) => BpmStatisticInfoOrEmpty = (date
     .map((diff) => new BigNumber(diff));
   if (filteredDiffList.length < 1) return emptyReturn;
 
-  const average = filteredDiffList.reduce(
-    simpleMovingAverageHandler(filteredDiffList.length),
-    new BigNumber(0),
-  );
+  const average = calculateMean(filteredDiffList);
 
   const σ = calculateStandardDeviation(filteredDiffList, average);
   const bpm = new BigNumber(60000).div(average);
@@ -58,10 +50,7 @@ export const calculateBpm: (dateList: Date[]) => BpmStatisticInfoOrEmpty = (date
   // 標準偏差がわかったところで、平均から σ 以内のデータだけを使う
   const filteredDiffList2 = filteredDiffList.filter((diff) => diff.minus(average).abs().lt(σ));
 
-  const average2 = filteredDiffList2.reduce(
-    simpleMovingAverageHandler(filteredDiffList2.length),
-    new BigNumber(0),
-  );
+  const average2 = calculateMean(filteredDiffList2);
 
   if (average2.isZero()) return tmpReturn;
 
@@ -78,6 +67,10 @@ export const calculateBpm: (dateList: Date[]) => BpmStatisticInfoOrEmpty = (date
 const emptyReturn: EmptyBpmStatisticInfo = {
   value: undefined,
   sd: undefined,
+};
+
+const calculateMean = (list: BigNumber[]) => {
+  return list.reduce((acc, cur) => acc.plus(cur.div(list.length)), new BigNumber(0));
 };
 
 const calculateVariance = (list: BigNumber[], mean: BigNumber) => {
